@@ -6,6 +6,8 @@ from typing import List, Set
 from obfuscapk import obfuscator_category
 from obfuscapk import util
 from obfuscapk.obfuscation import Obfuscation
+import os
+import json
 
 import functools
 
@@ -22,11 +24,13 @@ class FieldRename(obfuscator_category.IRenameObfuscator):
 
         self.max_fields_to_add = 0
         self.added_fields = 0
+        self.rename_mapping = {}
 
     @functools.lru_cache(maxsize=4096)
     def rename_field(self, field_name: str) -> str:
         field_md5 = util.get_string_md5(field_name)
         rrr =  "f{0}".format(field_md5.lower()[:8])
+        self.rename_mapping[field_name] = rrr
         return rrr
 
     def get_sdk_class_names(self, smali_files: List[str]) -> Set[str]:
@@ -200,6 +204,13 @@ class FieldRename(obfuscator_category.IRenameObfuscator):
                 sdk_class_declarations,
                 obfuscation_info.interactive,
             )
+
+            try:
+                with open(os.path.join(obfuscation_info.working_dir_path, 'field_rename.mapping.json'), 'w+') as handle:
+                    text = json.dumps(self.rename_mapping)
+                    handle.write(text)
+            except Exception as e:
+                self.logger.error('Failed to save mapping %s' % e)
 
         except Exception as e:
             self.logger.error(

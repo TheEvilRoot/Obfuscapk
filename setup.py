@@ -10,7 +10,7 @@ def get_requirements(requirements_filename: str):
 
 setup(
     name='Obfuscapk',
-    version='1.0.0',
+    version='1.0.2',
     description='An automatic obfuscation tool for Android apps that works in a black-box fashion, supports advanced obfuscation features and has a modular architecture easily extensible with new techniques',
     author='ClaudiuGeorgiu',
     url='https://github.com/ClaudiuGeorgiu/Obfuscapk',

@@ -3,6 +3,7 @@
 import logging
 import os
 import re
+import json
 import xml.etree.cElementTree as Xml
 from typing import List, Set, Dict, Union
 from xml.etree.cElementTree import Element
@@ -34,6 +35,7 @@ class ClassRename(obfuscator_category.IRenameObfuscator):
 
         # Will be populated before running the class rename obfuscator.
         self.class_name_to_smali_file: dict = {}
+        self.rename_mapping = {}
 
     @functools.lru_cache(maxsize=4096)
     def encrypt_identifier(self, identifier: str) -> str:
@@ -42,7 +44,7 @@ class ClassRename(obfuscator_category.IRenameObfuscator):
         if len(identifier) < 3: # do not obfuscate short names (1 or 2 chars), they are probably been already obfuscated by Proguard
             self.logger.warn('encrypt skip key=%s', identifier)
             return identifier
-        self.logger.warn('encrypt key=%s value=%s', identifier, ret)
+        self.rename_mapping[identifier] = ret
         return ret
 
     def slash_to_dot_notation_for_classes(
@@ -374,6 +376,13 @@ class ClassRename(obfuscator_category.IRenameObfuscator):
                 class_rename_transformations,
                 obfuscation_info.interactive,
             )
+
+            try:
+                with open(os.path.join(obfuscation_info.working_dir_path, 'class_rename.mapping.json'), 'w+') as handle:
+                    text = json.dumps(self.rename_mapping)
+                    handle.write(text)
+            except Exception as e:
+                self.logger.error('Failed to save mapping %s' % e)
 
         except Exception as e:
             self.logger.error(

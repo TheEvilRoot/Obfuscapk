@@ -39,10 +39,10 @@ def check_external_tool_dependencies():
     # execute permission). If there is a problem with any of the executables below,
     # an exception will be thrown by the corresponding constructor.
     logger.debug("Checking external tool dependencies")
-    Apktool()
-    BundleDecompiler()
-    ApkSigner()
-    Zipalign()
+    #Apktool()
+    #BundleDecompiler()
+    #ApkSigner()
+    #Zipalign()
 
 
 def perform_obfuscation(

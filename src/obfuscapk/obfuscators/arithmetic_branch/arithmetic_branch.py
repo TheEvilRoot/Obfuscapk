@@ -22,7 +22,8 @@ class ArithmeticBranch(obfuscator_category.ICodeObfuscator):
         assert params is not None, '%s' % method_line
         if len(params) == 0:
             return 0
-        return len(re.findall(r'[BCDFIJSVZ]|(?:L[a-zA-Z0-9/$]+;)\[*', params))
+        params = re.findall(r'[BCDFIJSVZ]|(?:L[a-zA-Z0-9/_$]+;)\[*', params)
+        return sum(2 if x in ['J', 'D'] else 1 for x in params)
 
 
     def obfuscate(self, obfuscation_info: Obfuscation):
@@ -69,7 +70,7 @@ class ArithmeticBranch(obfuscator_category.ICodeObfuscator):
                             # Inside method.
                             out_file.write(line)
                             match = util.registers_pattern.match(line)
-                            if match and ((match.group("type") == "locals" and int(match.group("local_count")) >= 2) or (match.group("type") == "registers" and method_params is not None and int(match.group("local_count")) >= method_params + 4)):
+                            if match and ((match.group("type") == "locals" and int(match.group("local_count")) >= 2) or (match.group("type") == "registers" and method_params is not None and int(match.group("local_count")) >= method_params + 3)):
                                 self.logger.warn("Doing math in %s" % smali_file)
                                 # If there are at least 2 registers available, add a
                                 # fake branch at the beginning of the method: one branch

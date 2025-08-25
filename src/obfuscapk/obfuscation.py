@@ -341,11 +341,6 @@ class Obfuscation(object):
     def decode_apk(self) -> None:
 
         if not self._is_decoded:
-
-            # The input apk will be decoded with apktool or BundleDecompiler.
-            apktool: Apktool = Apktool()
-            bundledecompiler: BundleDecompiler = BundleDecompiler()
-
             # <working_directory>/<apk_path>/
             self._decoded_apk_path = os.path.join(
                 self.working_dir_path,
@@ -353,10 +348,12 @@ class Obfuscation(object):
             )
             try:
                 if self.is_bundle:
+                    bundledecompiler: BundleDecompiler = BundleDecompiler()
                     bundledecompiler.decode(
                         self.apk_path, self._decoded_apk_path, force=False
                     )
                 else:
+                    apktool: Apktool = Apktool()
                     apktool.decode(self.apk_path, self._decoded_apk_path, force=True)
 
                 # Path to the decoded manifest file.
@@ -545,13 +542,12 @@ class Obfuscation(object):
             self.decode_apk()
 
         # The obfuscated apk will be built with apktool or BundleDecompiler.
-        apktool: Apktool = Apktool()
-        bundledecompiler: BundleDecompiler = BundleDecompiler()
-
         try:
             if self.is_bundle:
+                bundledecompiler: BundleDecompiler = BundleDecompiler()
                 bundledecompiler.build(self._decoded_apk_path, self.obfuscated_apk_path)
             else:
+                apktool: Apktool = Apktool()
                 apktool.build(
                     self._decoded_apk_path, self.obfuscated_apk_path, self.use_aapt2
                 )
